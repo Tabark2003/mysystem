@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل طفل</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; padding: 20px; direction: rtl; }
+    .container { background: #fff; max-width: 600px; margin: auto; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+    label, input, select, button { display: block; width: 100%; margin-bottom: 10px; }
+    button { background: green; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: darkgreen; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>تسجيل طفل</h2>
+    <form id="childForm">
+      <label>اسم الطفل:</label>
+      <input type="text" name="childName" required />
+      <label>نوع الاشتراك:</label>
+      <select name="subscription" required>
+        <option value="يومي">يومي</option>
+        <option value="اسبوعي">اسبوعي</option>
+        <option value="نصف شهري">نصف شهري</option>
+        <option value="شهري">شهري</option>
+      </select>
+      <label>نوع الدوام:</label>
+      <select name="shift" required>
+        <option value="صباحي">صباحي</option>
+        <option value="مسائي">مسائي</option>
+      </select>
+      <label>تاريخ الدفع:</label>
+      <input type="date" name="paymentDate" required />
+      <label>مبلغ الدفع (د.ع):</label>
+      <input type="number" name="paymentAmount" min="0" step="0.01" required />
+      <button type="submit">حفظ</button>
+    </form>
+    <button onclick="exportExcel()">تصدير إلى Excel</button>
+    <p><a href="summary.html">عرض المجموع الكلي</a></p>
+  </div>
+
+  <script>
+    let children = JSON.parse(localStorage.getItem("childrenData")) || [];
+
+    document.getElementById("childForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        "اسم الطفل": form.childName.value,
+        "نوع الاشتراك": form.subscription.value,
+        "نوع الدوام": form.shift.value,
+        "تاريخ الدفع": form.paymentDate.value,
+        "مبلغ الدفع": Number(form.paymentAmount.value)
+      };
+      children.push(data);
+      localStorage.setItem("childrenData", JSON.stringify(children));
+      alert("تم حفظ البيانات بنجاح ✅");
+      form.reset();
+    });
+
+    function exportExcel(){
+      if(children.length === 0){
+        alert("لا توجد بيانات للتصدير!");
+        return;
+      }
+      let ws = XLSX.utils.json_to_sheet(children);
+      let wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "تسجيل الأطفال");
+      XLSX.writeFile(wb, "تسجيل_الأطفال.xlsx");
+    }
+  </script>
+</body>
+</html>

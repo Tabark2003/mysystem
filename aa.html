@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>استمارة التقديم للوظيفة</title>
+
+  <script src="html2pdf.bundle.min.js"></script>
+
+  <script src="sql-wasm.js"></script>
+
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #fff;
+      padding: 20px;
+    }
+    .form-container {
+      border: 2px solid black;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header img {
+      width: 120px;
+    }
+    h2 {
+      margin-bottom: 30px;
+      font-size: 20px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    label {
+      width: 180px;
+      font-weight: bold;
+    }
+    input[type="text"] {
+      width: 300px;
+      padding: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid black;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+    .footer {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button, a {
+      padding: 10px 30px;
+      margin: 8px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      color: white;
+      border: none;
+      display: inline-block;
+    }
+    button {
+      background-color: #0b6cbb;
+    }
+    button:hover {
+      background-color: #084c85;
+    }
+    a {
+      background-color: #4CAF50;
+    }
+    a:hover {
+      background-color: #357a38;
+    }
+
+    /* ---- تعديلات الطباعة ---- */
+    @media print {
+      .buttons {
+        display: none !important;
+      }
+      .form-container, .row, table, .footer {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      /* كود جديد لضمان الطباعة في صفحة واحدة */
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .form-container {
+        transform: scale(0.75); /* قيمة التجربة، يمكنك تغييرها */
+        transform-origin: center;
+        width: 100%;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container" id="formContent">
+  <div class="header">
+    <img src="ee.png" width="120" height="100" alt="شعار الروضة" />
+    <h2>روضة كادي الأهلية<br>حضانة روضة تمهيدي</h2>
+    <h2>استمارة التقديم للوظيفة</h2>
+  </div>
+
+  <form id="jobForm">
+    <div class="row"><label>الاسم الثلاثي واللقب:</label><input type="text" name="fullname" /></div>
+    <div class="row"><label>التحصيل الدراسي:</label><input type="text" name="education" /></div>
+    <div class="row"><label>سنة التخرج والتقدير:</label><input type="text" name="grad_year" /></div>
+    <div class="row"><label>عنوان السكن:</label><input type="text" name="address" /></div>
+    <div class="row"><label>محل وتاريخ الولادة:</label><input type="text" name="birth" /></div>
+    <div class="row"><label>الحالة الاجتماعية:</label><input type="text" name="status" /></div>
+    <div class="row"><label>مكان العمل إن وجد سابقًا:</label><input type="text" name="prev_job" /></div>
+    <div class="row"><label>العمل على الحاسوب:</label><input type="text" name="computer" /></div>
+    <div class="row"><label>الدورات والمشاركات:</label><input type="text" name="courses" /></div>
+    <div class="row"><label>رقم الموبايل:</label><input type="text" name="mobile" /></div>
+    <div class="row"><label>الملاحظات:</label><input type="text" name="notes" /></div>
+    <div class="row"><label>اللغة الإنجليزية:</label><input type="text" name="english" /></div>
+
+    <h3 style="text-align:center;">خاص بلجنة المقابلة حصراً</h3>
+    <table>
+      <tr>
+        <th>الأسلوب<br>٪20</th>
+        <th>الشخصية<br>٪20</th>
+        <th>الطبية<br>٪20</th>
+        <th>طرائق تدريس<br>٪20</th>
+        <th>المجموع<br>من 100</th>
+        <th>النتيجة</th>
+      </tr>
+      <tr>
+        <td><input type="text" name="style" style="width: 60px;" /></td>
+        <td><input type="text" name="personality" style="width: 60px;" /></td>
+        <td><input type="text" name="health" style="width: 60px;" /></td>
+        <td><input type="text" name="methods" style="width: 60px;" /></td>
+        <td><input type="text" name="total" style="width: 60px;" /></td>
+        <td><input type="text" name="result" style="width: 80px;" /></td>
+      </tr>
+    </table>
+
+    <div class="footer">
+      <span>مديرة الروضة</span>
+      <span>المشرف العام للروضة</span>
+    </div>
+  </form>
+</div>
+
+<div class="buttons" id="controlButtons">
+  <button type="submit" form="jobForm">إرسال</button>
+  <button type="button" onclick="window.print()">طباعة</button>
+  <button type="button" onclick="downloadPDF()">حفظ كـ PDF</button>
+  
+  <br />
+  <button onclick="history.back()">⬅️ رجوع</button>
+  <a href="qq.html">التالي</a>
+</div>
+
+<script>
+  let db;
+  initSqlJs({ locateFile: file => 'sql-wasm.wasm' }).then(SQL => {
+    db = new SQL.Database();
+    db.run(CREATE TABLE IF NOT EXISTS job_application (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      fullname TEXT, education TEXT, grad_year TEXT, address TEXT,
+      birth TEXT, status TEXT, prev_job TEXT, computer TEXT,
+      courses TEXT, mobile TEXT, notes TEXT, english TEXT,
+      style TEXT, personality TEXT, health TEXT, methods TEXT,
+      total TEXT, result TEXT
+    ););
+  });
+
+  document.getElementById("jobForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    alert("تم إرسال الاستمارة بنجاح ✅");
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function() {
+    const form = document.getElementById("jobForm");
+    const data = new FormData(form);
+    const get = name => data.get(name) || "";
+
+    const stmt = db.prepare(INSERT INTO job_application (
+      fullname, education, grad_year, address, birth,
+      status, prev_job, computer, courses, mobile,
+      notes, english, style, personality, health,
+      methods, total, result
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?););
+
+    stmt.run([
+      get("fullname"), get("education"), get("grad_year"), get("address"),
+      get("birth"), get("status"), get("prev_job"), get("computer"),
+      get("courses"), get("mobile"), get("notes"), get("english"),
+      get("style"), get("personality"), get("health"), get("methods"),
+      get("total"), get("result")
+    ]);
+
+    stmt.free();
+
+    const binaryArray = db.export();
+    const blob = new Blob([binaryArray], { type: "application/octet-stream" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "job_application.sqlite";
+    a.click();
+  });
+
+  // ---- الكود المعدل لحفظ PDF ----
+  function downloadPDF() {
+    const formContent = document.getElementById("formContent");
+    const inputs = formContent.querySelectorAll("input[type='text']");
+    const originalValues = {};
+
+    // حفظ القيم الأصلية واستبدال حقول الإدخال بنصوص
+    inputs.forEach((input, index) => {
+      originalValues[index] = { parent: input.parentNode, input: input };
+      const span = document.createElement("span");
+      span.textContent = input.value || "____";
+      span.style.borderBottom = "1px solid #000";
+      span.style.padding = "4px 6px";
+      span.style.display = "inline-block";
+      span.style.minWidth = "200px";
+      input.parentNode.replaceChild(span, input);
+    });
+
+    const opt = {
+      margin: 0.3,
+      filename: "استمارة_تقديم_وظيفة.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: "in", format: "a4", orientation: "portrait" }
+    };
+    html2pdf().from(formContent).set(opt).save().finally(() => {
+      // إعادة حقول الإدخال إلى حالتها الأصلية بعد الحفظ
+      Object.values(originalValues).forEach(item => {
+        item.parent.replaceChild(item.input, item.parent.querySelector('span'));
+      });
+    });
+  }
+</script>
+
+
+</body>
+</html>

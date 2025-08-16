@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>المجموع الكلي</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef; padding: 20px; direction: rtl; text-align: center; }
+    .box { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #aaa; max-width: 400px; margin: auto; }
+    h2 { color: #333; }
+    .total { font-size: 22px; font-weight: bold; margin-top: 15px; color: darkblue; }
+    button { margin-top: 15px; padding: 10px 20px; background: green; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: darkgreen; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>المجموع الكلي لمبالغ الأطفال</h2>
+    <div class="total" id="totalAmount">0 د.ع</div>
+    <button onclick="refreshTotal()">تحديث المجموع</button>
+  </div>
+
+  <script>
+    function refreshTotal(){
+      let children = JSON.parse(localStorage.getItem("childrenData")) || [];
+      let total = children.reduce((sum, child) => sum + (child["مبلغ الدفع"] || 0), 0);
+      document.getElementById("totalAmount").innerText = total.toLocaleString() + " د.ع";
+    }
+    refreshTotal(); // تحديث أولي عند فتح الصفحة
+  </script>
+  
+  <button onclick="location.href='sup.html'" style="padding: 10px 20px; font-size: 16px;">التالي</button>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>حساب الإيرادات والمصروفات</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial;
+      background: linear-gradient(to bottom, #f3f8ff, #ffffff);
+      margin: 0; padding: 20px;
+      direction: rtl;
+    }
+    .container {
+      max-width: 650px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; color: #333; }
+    .section { margin-bottom: 20px; }
+    .section h3 {
+      color: #444;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+    label { display: block; margin: 10px 0 5px; }
+    input {
+      width: 100%; padding: 8px;
+      border: 1px solid #ddd; border-radius: 8px;
+      font-size: 16px;
+    }
+    .btn {
+      width: 100%; padding: 12px;
+      background: #4CAF50; color: white;
+      font-size: 18px; border: none;
+      border-radius: 10px; cursor: pointer;
+      margin-top: 15px;
+    }
+    .btn:hover { background: #45a049; }
+    .result {
+      margin-top: 20px; padding: 15px;
+      background: #f9f9f9; border: 1px solid #ddd;
+      border-radius: 10px; font-size: 18px;
+      font-weight: bold; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>واجهة حساب الأموال</h2>
+
+    <!-- الإيرادات -->
+    <div class="section">
+      <h3>الإيرادات</h3>
+      <label>أموال الأطفال:</label>
+      <input type="number" id="kids" placeholder="ادخل المبلغ">
+      <label>حفلات التخرج:</label>
+      <input type="number" id="grad" placeholder="ادخل المبلغ">
+      <label>حفلات دينية:</label>
+      <input type="number" id="relig" placeholder="ادخل المبلغ">
+    </div>
+
+    <!-- المصروفات -->
+    <div class="section">
+      <h3>المصروفات</h3>
+      <label>الصيانة:</label>
+      <input type="number" id="maint" placeholder="ادخل المبلغ">
+      <label>الأثاث:</label>
+      <input type="number" id="furn" placeholder="ادخل المبلغ">
+      <label>رواتب الموظفين:</label>
+      <input type="number" id="salary" placeholder="ادخل المبلغ">
+      <label>أخرى:</label>
+      <input type="number" id="other" placeholder="ادخل المبلغ">
+    </div>
+
+    <button class="btn" onclick="calculate()">احسب الناتج</button>
+    <button class="btn" style="background:#2196F3" onclick="exportExcel()">تصدير إلى Excel</button>
+
+    <div class="result" id="result">الناتج سيظهر هنا</div>
+  </div>
+
+  <script>
+    let lastData = null; // نخزن آخر عملية حساب
+
+    function calculate() {
+      // الإيرادات
+      let kids = Number(document.getElementById('kids').value) || 0;
+      let grad = Number(document.getElementById('grad').value) || 0;
+      let relig = Number(document.getElementById('relig').value) || 0;
+      let totalIncome = kids + grad + relig;
+
+      // المصروفات
+      let maint = Number(document.getElementById('maint').value) || 0;
+      let furn = Number(document.getElementById('furn').value) || 0;
+      let salary = Number(document.getElementById('salary').value) || 0;
+      let other = Number(document.getElementById('other').value) || 0;
+      let totalExpense = maint + furn + salary + other;
+
+      // الناتج
+      let net = totalIncome - totalExpense;
+
+      // نخزن البيانات مع التاريخ
+      let today = new Date();
+      let monthYear = today.toLocaleString('ar-EG', { month: 'long', year: 'numeric' });
+
+      lastData = {
+        "الشهر": monthYear,
+        "أموال الأطفال": kids,
+        "حفلات التخرج": grad,
+        "حفلات دينية": relig,
+        "إجمالي الإيرادات": totalIncome,
+        "الصيانة": maint,
+        "الأثاث": furn,
+        "رواتب الموظفين": salary,
+        "أخرى": other,
+        "إجمالي المصروفات": totalExpense,
+        "الناتج الصافي": net
+      };
+      document.getElementById('result').innerHTML =
+        "إجمالي الإيرادات: " + totalIncome.toLocaleString() + " د.ع<br>" +
+        "إجمالي المصروفات: " + totalExpense.toLocaleString() + " د.ع<br>" +
+        "<hr>الناتج الصافي: <span style='color:" + (net>=0 ? "green" : "red") + "'>" + net.toLocaleString() + " د.ع</span>";
+    }
+
+    function exportExcel() {
+      if (!lastData) {
+        alert("يرجى حساب الناتج أولاً قبل التصدير.");
+        return;
+      }
+
+      // نحول البيانات إلى ورقة
+      let ws = XLSX.utils.json_to_sheet([lastData]);
+      let wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "التقرير الشهري");
+
+      // حفظ الملف
+      XLSX.writeFile(wb, "تقرير_الأموال.xlsx");
+    }
+  </script>
+</body>
+</html>
